@@ -1,67 +1,199 @@
-const HIGHLIGHTS = [
-  {
-    title: 'Living Spaces',
-    description: 'Warm accents and balanced styling tailored for modern homes.',
-  },
-  {
-    title: 'Natural Textures',
-    description: 'Earthy tones and handcrafted finishes that feel welcoming.',
-  },
-  {
-    title: 'Thoughtful Details',
-    description: 'Simple pieces chosen for lasting everyday charm.',
-  },
-]
+import { useEffect, useState } from 'react'
+import { getCurrentLocationPath, matchRoute } from './utils/routeUtils'
+import Header from './Components/Header'
+import Footer from './Components/Footer'
+import SearchModal from './Components/SearchModal'
+import Home from './Pages/Home'
+import ShopPage from './Pages/ShopPage'
+import ProductDetailPage from './Pages/ProductDetailPage'
+import { ThemeDetailPage, ThemesPage } from './Pages/ThemesPages'
+import { ServiceDetailPage, ServicesPage } from './Pages/ServicesPages'
+import VisualizerPage from './Pages/VisualizerPage'
+import { AboutPage, ContactPage } from './Pages/CompanyPages'
+import {
+  AccountPage,
+  CartPage,
+  CheckoutPage,
+  WishlistPage,
+} from './Pages/AccountAndCartPages'
 
 function App() {
+  const [routePath, setRoutePath] = useState(getCurrentLocationPath)
+  const [cartItems, setCartItems] = useState([])
+  const [wishlistIds, setWishlistIds] = useState([])
+  const [previewOrders, setPreviewOrders] = useState([])
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setRoutePath(getCurrentLocationPath())
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    window.addEventListener('hashchange', syncRoute)
+    window.addEventListener('popstate', syncRoute)
+    return () => {
+      window.removeEventListener('hashchange', syncRoute)
+      window.removeEventListener('popstate', syncRoute)
+    }
+  }, [])
+
+  const route = matchRoute(routePath)
+  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
+
+  const handleAddToCart = (product, qty = 1) => {
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.id === product.id)
+      if (existing) {
+        return prev.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + qty }
+            : item
+        )
+      }
+      return [...prev, { ...product, quantity: qty }]
+    })
+  }
+
+  const handleUpdateQuantity = (productId, delta) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) =>
+          item.id === productId
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    )
+  }
+
+  const handleRemoveCartItem = (productId) => {
+    setCartItems((prev) => prev.filter((item) => item.id !== productId))
+  }
+
+  const handleToggleWishlist = (productId) => {
+    setWishlistIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    )
+  }
+
+  const handleCompletePreviewOrder = (order) => {
+    setPreviewOrders((prev) => [order, ...prev])
+    setCartItems([])
+  }
+
+  const renderPage = () => {
+    switch (route.name) {
+      case 'shop':
+        return (
+          <ShopPage
+            key={route.query.toString()}
+            query={route.query}
+            wishlistIds={wishlistIds}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={(p) => handleAddToCart(p, 1)}
+          />
+        )
+      case 'product':
+        return (
+          <ProductDetailPage
+            key={route.params.id}
+            productId={route.params.id}
+            wishlistIds={wishlistIds}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={handleAddToCart}
+          />
+        )
+      case 'themes':
+        return <ThemesPage />
+      case 'themeDetail':
+        return (
+          <ThemeDetailPage
+            key={route.params.id}
+            themeId={route.params.id}
+            wishlistIds={wishlistIds}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={(p) => handleAddToCart(p, 1)}
+          />
+        )
+      case 'services':
+        return <ServicesPage />
+      case 'serviceDetail':
+        return (
+          <ServiceDetailPage
+            key={route.params.id}
+            serviceId={route.params.id}
+          />
+        )
+      case 'visualizer':
+        return <VisualizerPage />
+      case 'about':
+        return <AboutPage query={route.query} />
+      case 'contact':
+        return <ContactPage key={route.query.toString()} query={route.query} />
+      case 'wishlist':
+        return (
+          <WishlistPage
+            wishlistIds={wishlistIds}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={(p) => handleAddToCart(p, 1)}
+          />
+        )
+      case 'cart':
+        return (
+          <CartPage
+            items={cartItems}
+            onUpdateQuantity={handleUpdateQuantity}
+            onRemoveItem={handleRemoveCartItem}
+          />
+        )
+      case 'checkout':
+        return (
+          <CheckoutPage
+            items={cartItems}
+            nextOrderCode={`AAG-${1001 + previewOrders.length}`}
+            onCompletePreviewOrder={handleCompletePreviewOrder}
+          />
+        )
+      case 'account':
+        return (
+          <AccountPage
+            wishlistCount={wishlistIds.length}
+            cartCount={cartCount}
+            previewOrders={previewOrders}
+          />
+        )
+      case 'home':
+      default:
+        return (
+          <Home
+            wishlistIds={wishlistIds}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCart={(p) => handleAddToCart(p, 1)}
+          />
+        )
+    }
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f2ea] text-[#312923]">
-      <header className="border-b border-[#634d39]/15 bg-white/80">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <span className="font-serif text-xl font-semibold tracking-tight text-[#5f3828]">
-            Aangan Home Decor
-          </span>
-          <span className="hidden text-xs font-medium uppercase tracking-[0.2em] text-[#a26f50] sm:inline">
-            Mihir Lathigara and Group
-          </span>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-[#F7F3EC] text-[#302923]">
+      <Header
+        routeName={route.name}
+        cartCount={cartCount}
+        wishlistCount={wishlistIds.length}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
 
-      <main className="flex flex-1 items-center justify-center px-6 py-16">
-        <section className="w-full max-w-3xl rounded-3xl border border-[#634d39]/15 bg-white p-8 text-center shadow-lg sm:p-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#a26f50]">
-            Beautiful spaces, thoughtfully crafted
-          </p>
-          <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-[#5f3828] sm:text-6xl">
-            Aangan Home Decor
-          </h1>
-          <div className="mx-auto my-6 h-0.5 w-16 bg-[#b98970]" />
-          <p className="mx-auto max-w-xl text-base leading-relaxed text-[#63564c] sm:text-lg">
-            Curated home decor, warm textures, and timeless accents designed to
-            bring comfort and character to everyday living.
-          </p>
+      <div className="flex-1">{renderPage()}</div>
 
-          <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
-            {HIGHLIGHTS.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-[#634d39]/10 bg-[#faf6f0] p-5"
-              >
-                <h2 className="font-serif text-lg font-semibold text-[#5f3828]">
-                  {item.title}
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#63564c]">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
+      <Footer />
 
-      <footer className="border-t border-[#634d39]/15 py-6 text-center text-sm text-[#63564c]">
-        Aangan Home Decor &middot; Mihir Lathigara and Group
-      </footer>
+      <SearchModal
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onAddToCart={(p) => handleAddToCart(p, 1)}
+      />
     </div>
   )
 }
