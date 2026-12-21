@@ -1,122 +1,68 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+const HIGHLIGHTS = [
+  {
+    title: 'Living Spaces',
+    description: 'Warm accents and balanced styling tailored for modern homes.',
+  },
+  {
+    title: 'Natural Textures',
+    description: 'Earthy tones and handcrafted finishes that feel welcoming.',
+  },
+  {
+    title: 'Thoughtful Details',
+    description: 'Simple pieces chosen for lasting everyday charm.',
+  },
+]
 
 function App() {
-  const [count, setCount] = useState(0)
-  const iconsUrl = `${import.meta.env.BASE_URL}icons.svg`
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="min-h-screen flex flex-col bg-[#f7f2ea] text-[#312923]">
+      <header className="border-b border-[#634d39]/15 bg-white/80">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <span className="font-serif text-xl font-semibold tracking-tight text-[#5f3828]">
+            Aangan Home Decor
+          </span>
+          <span className="hidden text-xs font-medium uppercase tracking-[0.2em] text-[#a26f50] sm:inline">
+            Mihir Lathigara and Group
+          </span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-6 py-16">
+        <section className="w-full max-w-3xl rounded-3xl border border-[#634d39]/15 bg-white p-8 text-center shadow-lg sm:p-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#a26f50]">
+            Beautiful spaces, thoughtfully crafted
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+          <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-[#5f3828] sm:text-6xl">
+            Aangan Home Decor
+          </h1>
+          <div className="mx-auto my-6 h-0.5 w-16 bg-[#b98970]" />
+          <p className="mx-auto max-w-xl text-base leading-relaxed text-[#63564c] sm:text-lg">
+            Curated home decor, warm textures, and timeless accents designed to
+            bring comfort and character to everyday living.
+          </p>
 
-      <div className="ticks"></div>
+          <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
+            {HIGHLIGHTS.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-[#634d39]/10 bg-[#faf6f0] p-5"
+              >
+                <h2 className="font-serif text-lg font-semibold text-[#5f3828]">
+                  {item.title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#63564c]">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href={`${iconsUrl}#documentation-icon`}></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href={`${iconsUrl}#social-icon`}></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href={`${iconsUrl}#github-icon`}></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href={`${iconsUrl}#discord-icon`}></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href={`${iconsUrl}#x-icon`}></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href={`${iconsUrl}#bluesky-icon`}></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer className="border-t border-[#634d39]/15 py-6 text-center text-sm text-[#63564c]">
+        Aangan Home Decor &middot; Mihir Lathigara and Group
+      </footer>
+    </div>
   )
 }
 
