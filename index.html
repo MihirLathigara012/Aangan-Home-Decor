@@ -4,44 +4,115 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aangan Home Decor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f7f2ea;
-            font-family: Arial, sans-serif;
-            color: #333333;
+            padding: 24px;
+            background:
+                linear-gradient(rgba(247, 242, 234, 0.82), rgba(247, 242, 234, 0.82)),
+                url("https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=85") center / cover;
+            font-family: "Montserrat", sans-serif;
+            color: #312923;
         }
 
         .card {
             width: 90%;
-            max-width: 600px;
-            padding: 40px;
-            text-align: center;
+            max-width: 760px;
+            overflow: hidden;
             background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(99, 77, 57, 0.12);
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(64, 44, 28, 0.18);
+        }
+
+        .hero-image {
+            display: block;
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+        }
+
+        .content {
+            padding: 42px 48px 48px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: #a26f50;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
         }
 
         h1 {
-            margin: 0 0 12px;
-            color: #8a4b32;
-            font-size: 36px;
+            margin: 0;
+            color: #5f3828;
+            font-family: "Playfair Display", serif;
+            font-size: clamp(42px, 7vw, 68px);
+            line-height: 1.08;
         }
 
-        p {
+        .divider {
+            width: 72px;
+            height: 2px;
+            margin: 24px auto;
+            background: #b98970;
+        }
+
+        .group {
             margin: 0;
-            font-size: 18px;
+            color: #63564c;
+            font-size: clamp(15px, 2vw, 18px);
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            .card {
+                width: 100%;
+                border-radius: 18px;
+            }
+
+            .hero-image {
+                height: 250px;
+            }
+
+            .content {
+                padding: 34px 24px 38px;
+            }
         }
     </style>
 </head>
 <body>
     <main class="card">
-        <h1>Aangan Home Decor</h1>
-        <p>Mihir Lathigara and Group</p>
+        <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85"
+            alt="Elegant modern home interior"
+        >
+        <div class="content">
+            <p class="eyebrow">Beautiful spaces, thoughtfully crafted</p>
+            <h1>Aangan Home Decor</h1>
+            <div class="divider"></div>
+            <p class="group">Mihir Lathigara and Group</p>
+        </div>
     </main>
 </body>
 </html>
