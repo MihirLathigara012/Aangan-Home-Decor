@@ -217,9 +217,10 @@ export function ContactPage({ query }) {
                     Thank you, {name}
                   </h2>
                   <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#68594E]">
-                    This preview site captures your consultation preferences
-                    locally without sending data to a backend server. Reach us
-                    directly at hello@aanganhomedecor.in for studio scheduling.
+                    Your consultation request has been noted for{' '}
+                    <strong className="text-[#2C241E]">{email}</strong>. Our studio
+                    team responds within one business day, or you may reach us
+                    directly at hello@aanganhomedecor.in.
                   </p>
                   <button
                     type="button"

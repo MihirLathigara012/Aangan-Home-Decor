@@ -1,4 +1,5 @@
-import { INTERIOR_THEMES, PRODUCTS } from '../data/catalog'
+import { INTERIOR_THEMES } from '../data/catalog'
+import { useStore } from '../context/useStore'
 import AppLink from '../Components/AppLink'
 import PageHeader from '../Components/PageHeader'
 import ProductCard from '../Components/ProductCard'
@@ -94,17 +95,25 @@ export function ThemesPage() {
 }
 
 /**
- * Detailed interior theme page with styling tips and coordinated products (/themes/:id).
+ * Detailed interior theme page matched dynamically to live MongoDB products (/themes/:id).
  */
-export function ThemeDetailPage({
-  themeId,
-  wishlistIds,
-  onToggleWishlist,
-  onAddToCart,
-}) {
-  const theme =
-    INTERIOR_THEMES.find((item) => item.id === themeId) || INTERIOR_THEMES[0]
-  const coordinatedProducts = PRODUCTS.filter((p) => p.themeId === theme.id)
+export function ThemeDetailPage({ themeId }) {
+  const { products, wishlistIds, toggleWishlist, addToCart } = useStore()
+  const theme = INTERIOR_THEMES.find((item) => item.id === themeId) || INTERIOR_THEMES[0]
+
+  const keywords = theme.materials
+    .join(' ')
+    .toLowerCase()
+    .split(/\W+/)
+    .filter((w) => w.length > 3)
+
+  const coordinatedProducts = products
+    .filter((p) =>
+      keywords.some((kw) => `${p.name} ${p.description} ${p.categoryName}`.toLowerCase().includes(kw))
+    )
+    .slice(0, 6)
+
+  const fallbackProducts = coordinatedProducts.length ? coordinatedProducts : products.slice(0, 3)
 
   return (
     <main className="bg-[#F7F3EC] pb-20">
@@ -143,9 +152,7 @@ export function ThemeDetailPage({
                       className="block h-12 w-full rounded-xl border border-[#D8C5B2]"
                       style={{ backgroundColor: hex }}
                     />
-                    <span className="mt-1.5 block text-[11px] text-[#68594E]">
-                      {hex}
-                    </span>
+                    <span className="mt-1.5 block text-[11px] text-[#68594E]">{hex}</span>
                   </div>
                 ))}
               </div>
@@ -183,7 +190,6 @@ export function ThemeDetailPage({
           </div>
         </div>
 
-        {/* Coordinated Products */}
         <div className="mt-16 border-t border-[#E3D8CB] pt-14">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -203,17 +209,25 @@ export function ThemeDetailPage({
             </AppLink>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {coordinatedProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isWishlisted={wishlistIds.includes(product.id)}
-                onToggleWishlist={onToggleWishlist}
-                onAddToCart={onAddToCart}
-              />
-            ))}
-          </div>
+          {fallbackProducts.length > 0 ? (
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {fallbackProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isWishlisted={wishlistIds.includes(product.id)}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={(p) => addToCart(p, 1)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl border border-[#E3D8CB] bg-[#FBF9F5] p-8 text-center">
+              <p className="text-sm text-[#68594E]">
+                Connect the backend server to load coordinated {theme.name} pieces.
+              </p>
+            </div>
+          )}
         </div>
       </section>
     </main>

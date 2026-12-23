@@ -17,6 +17,10 @@ const ROUTE_PATTERNS = [
   { pattern: '/cart', name: 'cart' },
   { pattern: '/checkout', name: 'checkout' },
   { pattern: '/account', name: 'account' },
+  { pattern: '/seller', name: 'seller' },
+  { pattern: '/admin', name: 'admin' },
+  { pattern: '/admin/database', name: 'database' },
+  { pattern: '/database', name: 'database' },
 ]
 
 export function normalizeRoutePath(raw = '/') {
