@@ -1,5 +1,13 @@
+import { resolveBundledAsset } from './catalogAssets'
+import { handleStaticApiRequest } from './staticHostStore'
+
 const TOKEN_STORAGE_KEY = 'aangan_auth_token'
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const IS_LOCALHOST =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1'].includes(window.location.hostname)
+
+export const IS_STATIC_HOST_MODE = !API_BASE && !IS_LOCALHOST
 
 export function getStoredToken() {
   return window.localStorage.getItem(TOKEN_STORAGE_KEY) || ''
@@ -22,6 +30,10 @@ export function resolveAssetUrl(url) {
     url.startsWith('blob:')
   ) {
     return url
+  }
+  const bundled = resolveBundledAsset(url)
+  if (bundled !== url) {
+    return bundled
   }
   if (url.startsWith('/uploads/') && API_BASE) {
     return `${API_BASE}${url}`
@@ -56,8 +68,22 @@ export function normalizeProduct(raw) {
   }
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || ''))
+    reader.onerror = () => reject(new Error('Could not read uploaded file.'))
+    reader.readAsDataURL(file)
+  })
+}
+
 export async function apiRequest(path, { method = 'GET', body, isFormData = false } = {}) {
   const token = getStoredToken()
+
+  if (IS_STATIC_HOST_MODE) {
+    return handleStaticApiRequest(path, { method, body, token })
+  }
+
   const headers = {}
 
   if (!isFormData) {
@@ -178,7 +204,21 @@ export const adminApi = {
 }
 
 export const uploadApi = {
-  uploadFile: (folder, file) => {
+  uploadFile: async (folder, file) => {
+    if (IS_STATIC_HOST_MODE) {
+      const token = getStoredToken()
+      if (!token) {
+        const err = new Error('Authentication required. Please sign in.')
+        err.status = 401
+        throw err
+      }
+      if (file?.type?.startsWith('image/')) {
+        const dataUrl = await readFileAsDataUrl(file)
+        return { success: true, url: dataUrl }
+      }
+      return { success: true, url: `/uploads/${folder}/${file?.name || 'uploaded.pdf'}` }
+    }
+
     const formData = new FormData()
     formData.append('file', file)
     return apiRequest(`/uploads/${folder}`, {
